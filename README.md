@@ -59,7 +59,7 @@ The API key is NOT in source code — set it post-deploy:
 | Property | Value | Type |
 |----------|-------|------|
 | `x_9418_virgil.anthropic_api_key` | Your `sk-ant-...` key | `password2` (encrypted) |
-| `x_9418_virgil.claude_model` | `claude-sonnet-5` | `string` (auto-set) |
+| `x_9418_virgil.claude_model` | `claude-sonnet-5-6` | `string` (auto-set) |
 | `x_9418_virgil.effort` | `low` (`low`\|`medium`\|`high` — higher risks the 55s outbound REST timeout) | `string` (auto-set) |
 | `x_9418_virgil.max_tokens` | `8000` | `integer` (auto-set) |
 | `x_9418_virgil.thinking_budget` | `8000` — legacy, only used for pre-4.6/date-suffixed models | `integer` (auto-set) |

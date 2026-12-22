@@ -6,7 +6,7 @@
  *
  * System properties used:
  *   x_9418_virgil.anthropic_api_key   — sk-ant-api03-… (required)
- *   x_9418_virgil.claude_model        — default claude-sonnet-5
+ *   x_9418_virgil.claude_model        — default claude-sonnet-5-6
  *   x_9418_virgil.effort              — default low (low|medium|high; 4.6+/5-family models)
  *   x_9418_virgil.max_tokens          — default 8000
  *   x_9418_virgil.thinking_budget     — legacy; only used for pre-4.6/date-suffixed models
@@ -55,7 +55,7 @@ VirgilChat.prototype = {
             var userPrompt = this._buildUserPrompt(query, context, queryTypes);
 
             // 5. Call Claude API
-            var model = gs.getProperty('x_9418_virgil.claude_model', 'claude-sonnet-5');
+            var model = gs.getProperty('x_9418_virgil.claude_model', 'claude-sonnet-5-6');
             var effort = gs.getProperty('x_9418_virgil.effort', 'low');
             var maxTokens = parseInt(gs.getProperty('x_9418_virgil.max_tokens', '8000'), 10) || 8000;
             var budgetStr = gs.getProperty('x_9418_virgil.thinking_budget', '8000');
@@ -141,6 +141,8 @@ VirgilChat.prototype = {
     /**
      * Extract text blocks from Claude response (skip thinking blocks).
      * Then parse as JSON, falling back to raw text.
+     * Throws when Claude declined, or used all of max_tokens before answering:
+     * both arrive as HTTP 200 and would otherwise show as an empty analysis.
      */
     _parseResponse: function(apiResponse) {
         var contentBlocks = apiResponse.content || [];
@@ -153,6 +155,15 @@ VirgilChat.prototype = {
         }
 
         var rawText = textParts.join('');
+
+        if (apiResponse.stop_reason === 'refusal') {
+            var details = apiResponse.stop_details || {};
+            throw 'Claude declined this request' + (details.category ? ' (' + details.category + ')' : '') +
+                '. Rephrase the question and try again.';
+        }
+        if (apiResponse.stop_reason === 'max_tokens' && !rawText.trim()) {
+            throw 'Claude reached the token limit before answering. Raise x_9418_virgil.max_tokens or lower x_9418_virgil.effort.';
+        }
 
         // Strip markdown code fences if present
         if (rawText.indexOf('```json') !== -1) {
