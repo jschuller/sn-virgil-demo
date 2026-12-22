@@ -29,6 +29,8 @@ All notable changes to this project are documented here. The format follows
   (`tests/minos-ontology-mermaid.test.mjs`).
 
 ### Fixed
+- Virgil Chat reports an error when Claude declines a request, or reaches `max_tokens`
+  before answering. Both arrive as HTTP 200 and showed an empty analysis.
 - Minos findings sort critical first (critical used to sort last).
 - Minos `any` blocks evaluate every check and keep all their evidence, so finding
   messages no longer show raw placeholders (IT4IT-S2P-001 `{incident_count}`,
@@ -53,12 +55,6 @@ All notable changes to this project are documented here. The format follows
   <alias>` and `npx now-sdk auth --add … --alias <alias>` instead of a global
   `now-sdk`, which `npm install` does not provide, and explains where the alias comes from.
 
-### Changed
-- Virgil Chat's default model is `claude-sonnet-5-6` (was `claude-sonnet-5`), at the same
-  price. `x_9418_virgil.effort` stays `low`.
-- Chat reports an error when Claude declines a request, or reaches `max_tokens` before
-  answering. Both arrive as HTTP 200 and showed an empty analysis.
-
 ### Added
 - `npm test` (node --test, Node 22+) and a CI workflow running build and tests.
 - Tests for the Minos rule engine (`tests/minos-rule-engine.test.mjs`): every check
@@ -72,7 +68,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 - **Claude integration migrated to the Claude 5 family.** Default model is now
-  `claude-sonnet-5` (was `claude-sonnet-4-20250514`). Requests use adaptive
+  `claude-sonnet-5-6` (was `claude-sonnet-4-20250514`). Requests use adaptive
   thinking (`thinking: {type: 'adaptive'}`) with `output_config.effort` —
   4.6+/5-family models reject the old `budget_tokens` payload with HTTP 400.
 - **Toolchain upgraded**: `@servicenow/sdk` 4.4.0 → 4.11.2,
