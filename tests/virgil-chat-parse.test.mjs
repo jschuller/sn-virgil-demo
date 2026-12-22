@@ -71,6 +71,18 @@ describe('VirgilChat._parseResponse', () => {
     });
   });
 
+  test('reports a refusal instead of an empty or partial analysis', () => {
+    const refusal = (extra) => () => chat._parseResponse({ stop_reason: 'refusal', content: [], ...extra });
+    assert.throws(refusal({ stop_details: { category: 'cyber' } }), (e) => /declined this request \(cyber\)/.test(e));
+    assert.throws(refusal({ content: [text('Partial')] }), (e) => /declined this request\./.test(e));
+  });
+
+  test('reports an answer cut off before any text, and keeps a cut-off answer that has text', () => {
+    const cutOff = (content) => chat._parseResponse({ stop_reason: 'max_tokens', content });
+    assert.throws(() => cutOff([{ type: 'thinking', thinking: '' }]), (e) => /x_9418_virgil\.max_tokens/.test(e));
+    assert.equal(cutOff([text('Partial answer')]).analysis, 'Partial answer');
+  });
+
   test('handles a response without content', () => {
     assert.deepEqual(plain(chat._parseResponse({})), {
       analysis: '',
